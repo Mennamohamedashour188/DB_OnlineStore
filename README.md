@@ -49,16 +49,39 @@ The order total is not stored; it is calculated in the aggregations to avoid inc
 
 ## 2. Where embedding was used and why
 
-<!-- TODO (Member 2): explain that order items are embedded inside orders and why
-     (read together with the order, bounded size, no join needed, price/name snapshot). -->
+The order items are embedded as an array of documents inside each order. Each item contains
+`product_id`, `product_name`, `quantity` and `unit_price`.
+
+Items are usually read together with the order, and each order is expected to have a limited
+number of items. Embedding lets us retrieve the order and its items in a single query without
+joining a separate order-items collection. The embedded product name and unit price are
+snapshots at the time of purchase, so later changes in the product catalog do not change
+the original order details.
 
 ---
 
 ## 3. Where referencing was used and why
 
-<!-- TODO (Member 2): explain the references:
-     orders.customer_id -> customers, products.category_id -> categories,
-     items.product_id -> products, and why each was referenced instead of embedded. -->
+- `orders.customer_id` references `customers._id`. A customer can place many orders, so
+  storing the customer separately avoids copying the customer's full details into every order.
+- `products.category_id` references `categories._id`. Several products can belong to the
+  same category, so the category name and description are stored once.
+- `orders.items.product_id` references `products._id`. The reference identifies the original
+  product and allows product-based reports, while its name and purchase-time price remain
+  embedded as historical snapshots.
+
+MongoDB does not automatically check foreign keys. The data insertion script checks product
+category IDs before inserting the products.
+
+### Sample data (Part A)
+
+- Categories: `electronics`, `clothing`, `home`, `books`
+- Customers: `C001` to `C008`
+- Products: `P001` to `P010` (prices in EGP)
+
+Part B should use the existing customer and product IDs in the order documents. For Q2 and
+Q3 to return results, include orders for customer `C001` and orders during December 2026.
+Q2 and Q3 will return no orders until Part B is inserted.
 
 ---
 
@@ -96,5 +119,12 @@ Cancelled orders are excluded from sales and spending reports (pipelines 8, 9, 1
 ---
 
 ## Screenshot
-<!-- TODO (Member 2): add screenshots/compass_view.png from MongoDB Compass
-     showing the online_store database, its collections and indexes. -->
+After running `create_indexes.js` and `insert_data.js` on a local MongoDB server:
+
+1. Open MongoDB Compass and connect to `mongodb://localhost:27017`.
+2. Select the `online_store` database to show its four collections and index counts.
+3. Capture the database view and save it as `screenshots/compass_view.png`.
+   For individual index definitions, select a collection and open its **Indexes** tab.
+
+A real Compass capture is still pending. At the end of Part A, the expected document counts
+are 4 categories, 8 customers, 10 products, and 0 orders.
