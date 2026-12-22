@@ -19,3 +19,24 @@ store.orders.find({
   }
 }).sort({ order_date: 1 }).forEach(printjson);
 
+//Q4: Update the stock quantity of a product (add 10 units to P001)
+print("\nQ4: Update stock of product P001");
+printjson(store.products.updateOne(
+  { _id: "P001" },
+  { $inc: { stock: Int32(10) } }
+));
+printjson(store.products.findOne({ _id: "P001" }));
+
+//Q5: Cancel an order (only a Pending order can be cancelled)
+print("\nQ5: Cancel order O014");
+printjson(store.orders.updateOne(
+  { _id: "O014", status: "Pending" },
+  { $set: { status: "Cancelled" } }
+));
+printjson(store.orders.findOne({ _id: "O014" }));
+
+//Q6: Find products whose price is within a given range (400 to 900 EGP)
+print("\nQ6: Products priced between 400 and 900 EGP");
+store.products.find({ price: { $gte: 400, $lte: 900 } })
+  .sort({ price: 1 })
+  .forEach(printjson);

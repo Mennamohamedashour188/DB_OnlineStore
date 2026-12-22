@@ -46,3 +46,94 @@ store.products.insertMany(products);
 
 print("Categories, customers and products inserted successfully.");
 
+// ---------- Part B: Orders ----------
+
+const orders = [
+  { _id: "O001", customer_id: "C001", order_date: new Date("2026-09-15T12:00:00Z"), status: "Delivered",
+    items: [
+      { product_id: "P001", product_name: "Wireless Mouse", quantity: Int32(1), unit_price: 400 },
+      { product_id: "P002", product_name: "USB Keyboard", quantity: Int32(1), unit_price: 750 }
+    ] },
+  { _id: "O002", customer_id: "C002", order_date: new Date("2026-09-22T12:00:00Z"), status: "Delivered",
+    items: [
+      { product_id: "P004", product_name: "Cotton T-Shirt", quantity: Int32(3), unit_price: 250 },
+      { product_id: "P005", product_name: "Hoodie", quantity: Int32(1), unit_price: 650 }
+    ] },
+  { _id: "O003", customer_id: "C003", order_date: new Date("2026-10-02T12:00:00Z"), status: "Delivered",
+    items: [
+      { product_id: "P003", product_name: "Wireless Headphones", quantity: Int32(1), unit_price: 1100 }
+    ] },
+  { _id: "O004", customer_id: "C001", order_date: new Date("2026-10-14T12:00:00Z"), status: "Delivered",
+    items: [
+      { product_id: "P010", product_name: "Database Fundamentals", quantity: Int32(1), unit_price: 500 },
+      { product_id: "P009", product_name: "Introduction to Programming", quantity: Int32(2), unit_price: 350 }
+    ] },
+  { _id: "O005", customer_id: "C004", order_date: new Date("2026-10-25T12:00:00Z"), status: "Cancelled",
+    items: [
+      { product_id: "P006", product_name: "Sneakers", quantity: Int32(1), unit_price: 950 }
+    ] },
+  { _id: "O006", customer_id: "C005", order_date: new Date("2026-11-01T12:00:00Z"), status: "Delivered",
+    items: [
+      { product_id: "P007", product_name: "Electric Kettle", quantity: Int32(1), unit_price: 850 },
+      { product_id: "P008", product_name: "Desk Lamp", quantity: Int32(2), unit_price: 400 }
+    ] },
+  { _id: "O007", customer_id: "C006", order_date: new Date("2026-11-08T12:00:00Z"), status: "Delivered",
+    items: [
+      { product_id: "P004", product_name: "Cotton T-Shirt", quantity: Int32(4), unit_price: 250 }
+    ] },
+  { _id: "O008", customer_id: "C007", order_date: new Date("2026-11-19T12:00:00Z"), status: "Delivered",
+    items: [
+      { product_id: "P003", product_name: "Wireless Headphones", quantity: Int32(1), unit_price: 1200 },
+      { product_id: "P001", product_name: "Wireless Mouse", quantity: Int32(2), unit_price: 450 }
+    ] },
+  { _id: "O009", customer_id: "C008", order_date: new Date("2026-11-27T12:00:00Z"), status: "Shipped",
+    items: [
+      { product_id: "P005", product_name: "Hoodie", quantity: Int32(2), unit_price: 650 },
+      { product_id: "P006", product_name: "Sneakers", quantity: Int32(1), unit_price: 950 }
+    ] },
+  { _id: "O010", customer_id: "C002", order_date: new Date("2026-12-03T12:00:00Z"), status: "Delivered",
+    items: [
+      { product_id: "P010", product_name: "Database Fundamentals", quantity: Int32(2), unit_price: 500 }
+    ] },
+  { _id: "O011", customer_id: "C001", order_date: new Date("2026-12-07T12:00:00Z"), status: "Shipped",
+    items: [
+      { product_id: "P003", product_name: "Wireless Headphones", quantity: Int32(1), unit_price: 1200 },
+      { product_id: "P008", product_name: "Desk Lamp", quantity: Int32(1), unit_price: 400 }
+    ] },
+  { _id: "O012", customer_id: "C003", order_date: new Date("2026-12-11T12:00:00Z"), status: "Cancelled",
+    items: [
+      { product_id: "P002", product_name: "USB Keyboard", quantity: Int32(1), unit_price: 750 },
+      { product_id: "P007", product_name: "Electric Kettle", quantity: Int32(1), unit_price: 850 }
+    ] },
+  { _id: "O013", customer_id: "C004", order_date: new Date("2026-12-15T12:00:00Z"), status: "Shipped",
+    items: [
+      { product_id: "P009", product_name: "Introduction to Programming", quantity: Int32(1), unit_price: 350 },
+      { product_id: "P004", product_name: "Cotton T-Shirt", quantity: Int32(2), unit_price: 250 }
+    ] },
+  { _id: "O014", customer_id: "C006", order_date: new Date("2026-12-19T12:00:00Z"), status: "Pending",
+    items: [
+      { product_id: "P001", product_name: "Wireless Mouse", quantity: Int32(1), unit_price: 450 },
+      { product_id: "P005", product_name: "Hoodie", quantity: Int32(1), unit_price: 650 }
+    ] },
+  { _id: "O015", customer_id: "C008", order_date: new Date("2026-12-21T12:00:00Z"), status: "Pending",
+    items: [
+      { product_id: "P007", product_name: "Electric Kettle", quantity: Int32(1), unit_price: 850 },
+      { product_id: "P010", product_name: "Database Fundamentals", quantity: Int32(1), unit_price: 500 },
+      { product_id: "P004", product_name: "Cotton T-Shirt", quantity: Int32(1), unit_price: 250 }
+    ] }
+];
+
+const customerIds = customers.map(customer => customer._id);
+const productIds = products.map(product => product._id);
+for (const order of orders) {
+  if (!customerIds.includes(order.customer_id)) {
+    throw new Error("Invalid customer for order " + order._id);
+  }
+  for (const item of order.items) {
+    if (!productIds.includes(item.product_id)) {
+      throw new Error("Invalid product in order " + order._id);
+    }
+  }
+}
+store.orders.insertMany(orders);
+print("Orders inserted successfully.");
