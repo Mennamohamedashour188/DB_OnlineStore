@@ -90,13 +90,28 @@ Q2 and Q3 will return no orders until Part B is inserted.
 Cancelled orders are excluded from sales and spending reports (pipelines 8, 9, 10).
 
 ### 4.1 Order Summary
-<!-- TODO (Member 4): purpose + stages
-     ($lookup customers -> $unwind -> $addFields order total -> $project -> $sort) -->
+**Purpose:** Show each order with its customer information, date, items and total.
+All statuses are included, and the status is shown for each order.
+
+1. `$lookup`: joins each order with its customer using `customer_id`.
+2. `$unwind`: converts the `customer` array into a single object.
+3. `$addFields`: calculates `order_total` as the sum of `quantity * unit_price`.
+4. `$project`: selects and renames the output fields.
+5. `$sort`: shows the newest orders first.
 
 ### 4.2 Sales per Category
-<!-- TODO (Member 4): purpose + stages
-     ($match -> $unwind items -> $lookup products -> $unwind -> $group -> $lookup categories -> $project -> $sort) -->
+**Purpose:** Show the number of items sold and total sales for each category.
 
+1. `$match`: excludes cancelled orders.
+2. `$unwind`: creates one document per order item.
+3. `$lookup`: joins each item with its product to get `category_id`.
+4. `$unwind`: converts the `product` array into a single object.
+5. `$group`: groups by category and sums quantities and sales, using the purchase-time `unit_price`.
+6. `$lookup`: gets the category details.
+7. `$project`: shapes the output and extracts the category name.
+8. `$sort`: orders categories by total sales, highest first.
+
+Categories with no sales do not appear in the result.
 ### 4.3 Top-Selling Products
 <!-- TODO (Member 5): purpose + stages
      ($match -> $unwind items -> $group -> $sort -> $project) -->
